@@ -1,0 +1,44 @@
+name: Deploy refactor branch to development Pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 1 * * *"
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: development-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out school app refactor branch
+        uses: actions/checkout@v4
+        with:
+          repository: mj-international-school/mj-school-management
+          ref: refactor/unified-school-management-workspaces
+          path: site
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload development site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy development site
+        id: deployment
+        uses: actions/deploy-pages@v4
